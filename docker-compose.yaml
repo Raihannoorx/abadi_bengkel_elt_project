@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # Perhatikan: source_db MENJOROK ke dalam (ada 2 spasi di depan)
+  source_db:
+    image: postgres:13
+    container_name: abadi_source_db
+    environment:
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: app_password
+      POSTGRES_DB: abadi_app
+    ports:
+      - "5433:5432"
+    volumes:
+      - source_data:/var/lib/postgresql/data
+
+  # Perhatikan: warehouse_db sejajar dengan source_db
+  warehouse_db:
+    image: postgres:13
+    container_name: abadi_db
+    environment:
+      POSTGRES_USER: data_engineer
+      POSTGRES_PASSWORD: data_password
+      POSTGRES_DB: abadi_dw
+    ports:
+      - "5434:5432"
+    volumes:
+      - warehouse_data:/var/lib/postgresql/data
+
+  # Perhatikan: pgadmin sejajar dengan source_db
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin_tools
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@abadi.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "8080:80"
+    depends_on:
+      - source_db
+      - warehouse_db
+
+volumes:
+  source_data:
+  warehouse_data:
